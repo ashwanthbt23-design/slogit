@@ -1,142 +1,101 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import Spinner from "../../components/Spinner";
-import { listSkills } from "../../services/skillService";
-import { listMyMentorRequests, requestMentor } from "../../services/studentService";
+import { myMentorRequests } from "../../services/studentService";
 
 export default function StudentMentorRequestsPage() {
-  const [loading, setLoading] = useState(true);
-  const [skills, setSkills] = useState([]);
   const [requests, setRequests] = useState([]);
-  const [skillId, setSkillId] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const sortedRequests = useMemo(
-    () => requests.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
-    [requests]
-  );
-
-  async function load() {
-    try {
-      setLoading(true);
-      const [skillsRes, reqRes] = await Promise.all([listSkills(), listMyMentorRequests()]);
-      setSkills(skillsRes.skills || []);
-      setRequests(reqRes.requests || []);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to load mentor requests");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    load();
+    myMentorRequests()
+      .then((d) => setRequests(d.requests || []))
+      .catch(() => toast.error("Failed to load requests"))
+      .finally(() => setLoading(false));
   }, []);
 
-  async function submitRequest() {
-    if (!skillId) return toast.error("Select a skill to request a mentor");
-    try {
-      setSaving(true);
-      const data = await requestMentor({ skillId });
-      toast.success(data?.match ? "Request sent (matched)" : "Request sent (pending assignment)");
-      setSkillId("");
-      await load();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to request mentor");
-    } finally {
-      setSaving(false);
-    }
-  }
+  const filtered = requests.filter((r) => filter === "all" || r.status === filter);
 
   return (
-    <div className="p-3">
-      <div className="d-flex align-items-center justify-content-between mb-3">
-        <h4 className="mb-0">Mentor Requests</h4>
-        <button className="btn btn-outline-secondary btn-sm" onClick={load}>
-          Refresh
-        </button>
+    <div className="fade-in">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">
+            <div className="page-title-icon"><i className="bi bi-envelope-check-fill text-white" /></div>
+            My Mentor Requests
+          </h1>
+          <div className="page-subtitle">Track the status of your mentor requests</div>
+        </div>
       </div>
 
-      <div className="card shadow-sm mb-3">
-        <div className="card-body">
-          <div className="row g-2 align-items-end">
-            <div className="col-12 col-md-8">
-              <label className="form-label">Request a mentor for skill</label>
-              <select className="form-select" value={skillId} onChange={(e) => setSkillId(e.target.value)}>
-                <option value="">Select skill</option>
-                {skills.map((s) => (
-                  <option key={s._id} value={s._id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="col-12 col-md-4 d-grid">
-              <button disabled={saving} className="btn btn-primary" onClick={submitRequest}>
-                {saving ? "Sending..." : "Send Request"}
-              </button>
-            </div>
-          </div>
-          <div className="form-text mt-2">
-            Matching is based on faculty expertise. If no match exists, the request stays pending until someone accepts.
-          </div>
-        </div>
+      {/* Filter tabs */}
+      <div className="filter-tabs mb-4">
+        {["all", "pending", "accepted", "rejected"].map((f) => (
+          <button
+            key={f}
+            className={`filter-tab${filter === f ? " active" : ""}`}
+            onClick={() => setFilter(f)}
+          >
+            {f.charAt(0).toUpperCase() + f.slice(1)}
+            <span className="ms-1" style={{ fontSize: "0.68rem", opacity: 0.7 }}>
+              ({f === "all" ? requests.length : requests.filter((r) => r.status === f).length})
+            </span>
+          </button>
+        ))}
       </div>
 
       {loading ? (
-        <Spinner />
-      ) : requests.length === 0 ? (
-        <div className="alert alert-info mb-0">
-          No mentor requests yet. Run an assessment first, then request faculty help if your gap is high.
+        <div className="slg-spinner"><div className="spinner-border" /><span>Loading…</span></div>
+      ) : filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-icon">📬</div>
+          <h6 style={{ color: "var(--text-2)" }}>No {filter === "all" ? "" : filter} requests</h6>
+          <p>
+            {filter === "all"
+              ? "Go to Find Mentors to request a mentor."
+              : `No ${filter} requests found.`}
+          </p>
         </div>
       ) : (
         <div className="row g-3">
-          {sortedRequests.map((r) => (
-            <div className="col-12 col-lg-6" key={r._id}>
-              <div className="card shadow-sm h-100">
+          {filtered.map((req) => (
+            <div key={req._id} className="col-12 col-md-6">
+              <div className="card h-100">
                 <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-start">
+                  <div className="d-flex align-items-start justify-content-between mb-3">
                     <div>
-                      <h5 className="mb-1">{r.skillId?.name || "Skill"}</h5>
-                      <div className="text-muted small">Requested on: {r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "—"}</div>
-                      <div className="text-muted small">
-                        Faculty: <b>{r.facultyId?.name || "Not assigned yet"}</b>
+                      <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--text-1)" }}>
+                        {req.skillId?.name || "Unknown Skill"}
+                      </div>
+                      <div style={{ fontSize: "0.78rem", color: "var(--text-3)", marginTop: "0.2rem" }}>
+                        <i className="bi bi-calendar3 me-1" />
+                        {new Date(req.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                       </div>
                     </div>
-                    <span
-                      className={`badge ${
-                        r.status === "accepted" ? "text-bg-success" : r.status === "rejected" ? "text-bg-danger" : "text-bg-warning"
-                      }`}
-                    >
-                      {r.status}
-                    </span>
+                    <span className={`status-dot status-${req.status}`}>{req.status}</span>
                   </div>
 
-                  {(r.feedback || r.progressNote) && (
-                    <div className="mt-3">
-                      {r.progressNote && (
-                        <>
-                          <div className="fw-semibold">Progress Note</div>
-                          <div className="text-muted">{r.progressNote}</div>
-                        </>
-                      )}
-                      {r.feedback && (
-                        <>
-                          <div className="fw-semibold mt-2">Feedback</div>
-                          <div className="text-muted">{r.feedback}</div>
-                        </>
-                      )}
+                  {/* Mentor info */}
+                  {req.facultyId ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "0.65rem 0.9rem", background: "rgba(255,255,255,0.03)", borderRadius: "0.6rem", border: "1px solid var(--border)", marginBottom: "0.75rem" }}>
+                      <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--grad-purple)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.75rem", fontWeight: 700, color: "#fff", flexShrink: 0 }}>
+                        {req.facultyId.name?.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "var(--text-1)" }}>{req.facultyId.name}</div>
+                        <div style={{ fontSize: "0.75rem", color: "var(--text-3)" }}>{req.facultyId.email}</div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="alert alert-warning py-2 mb-2" style={{ fontSize: "0.8rem" }}>
+                      <i className="bi bi-hourglass-split me-1" />Waiting for mentor assignment…
                     </div>
                   )}
 
-                  {r.status === "accepted" && !r.feedback && !r.progressNote && (
-                    <div className="mt-3 alert alert-success mb-0">
-                      Faculty accepted your request. After studying, go to <b>My Progress</b> to re-evaluate.
-                    </div>
-                  )}
-                  {r.status === "rejected" && (
-                    <div className="mt-3 alert alert-danger mb-0">
-                      Your request was rejected. Review suggestions and try again later.
+                  {/* Rejection reason */}
+                  {req.status === "rejected" && req.feedback && (
+                    <div className="alert alert-danger py-2" style={{ fontSize: "0.8rem" }}>
+                      <strong>Reason:</strong> {req.feedback}
                     </div>
                   )}
                 </div>
@@ -148,4 +107,3 @@ export default function StudentMentorRequestsPage() {
     </div>
   );
 }
-

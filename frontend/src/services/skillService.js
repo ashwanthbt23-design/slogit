@@ -20,3 +20,17 @@ export async function deleteSkill(id) {
   return data;
 }
 
+export async function addLevel(skillId, payload) {
+  const { data } = await api.post(`/skills/${skillId}/levels`, payload);
+  return data;
+}
+
+export async function updateLevel(skillId, levelId, payload) {
+  const { data } = await api.put(`/skills/${skillId}/levels/${levelId}`, payload);
+  return data;
+}
+
+export async function deleteLevel(skillId, levelId) {
+  const { data } = await api.delete(`/skills/${skillId}/levels/${levelId}`);
+  return data;
+}

@@ -9,6 +9,8 @@ const facultyRoutes = require("./routes/facultyRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
+const path = require("path");
+
 const app = express();
 
 // CORS: treat "*" as wildcard origin; otherwise accept a comma-separated list.
@@ -36,7 +38,18 @@ app.use("/api/student", studentRoutes);
 app.use("/api/faculty", facultyRoutes);
 app.use("/api/admin", adminRoutes);
 
-app.use(notFound);
+// --- Serve Frontend in Production ---
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+
+  app.get("*", (req, res) => {
+    res.sendFile(path.resolve(__dirname, "../frontend", "dist", "index.html"));
+  });
+} else {
+  // Only apply typical 404 behavior for APIs outside of production (since frontend router handles remaining routes in prod)
+  app.use(notFound);
+}
+
 app.use(errorHandler);
 
 module.exports = app;

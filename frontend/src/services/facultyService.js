@@ -1,12 +1,22 @@
 import api from "./api";
 
-export async function setExpertise(payload) {
-  const { data } = await api.put("/faculty/expertise", payload);
+export async function getFacultyStats() {
+  const { data } = await api.get("/faculty/stats");
   return data;
 }
 
-export async function listRequests() {
-  const { data } = await api.get("/faculty/requests");
+export async function setExpertise(expertise) {
+  const { data } = await api.put("/faculty/expertise", { expertise });
+  return data;
+}
+
+export async function getMyRequests(status) {
+  const { data } = await api.get("/faculty/requests", { params: status ? { status } : {} });
+  return data;
+}
+
+export async function getAllMyRequests(status) {
+  const { data } = await api.get("/faculty/requests/all", { params: status ? { status } : {} });
   return data;
 }
 
@@ -15,13 +25,12 @@ export async function acceptRequest(id) {
   return data;
 }
 
-export async function rejectRequest(id, payload) {
-  const { data } = await api.post(`/faculty/requests/${id}/reject`, payload);
+export async function rejectRequest(id, feedback) {
+  const { data } = await api.post(`/faculty/requests/${id}/reject`, { feedback });
   return data;
 }
 
-export async function updateRequest(id, payload) {
+export async function updateProgressNote(id, payload) {
   const { data } = await api.put(`/faculty/requests/${id}`, payload);
   return data;
 }
-

@@ -1,10 +1,33 @@
 import { NavLink } from "react-router-dom";
 
-function Item({ to, label, icon }) {
+const navConfig = {
+  student: [
+    { to: "/", label: "Dashboard", icon: "bi-grid-1x2-fill" },
+    { to: "/student/skills", label: "Skill Analysis", icon: "bi-lightning-charge-fill" },
+    { to: "/student/mentors", label: "Find Mentors", icon: "bi-people-fill" },
+    { to: "/student/mentor-requests", label: "My Requests", icon: "bi-envelope-check-fill" },
+  ],
+  faculty: [
+    { to: "/", label: "Dashboard", icon: "bi-grid-1x2-fill" },
+    { to: "/faculty/requests", label: "Student Requests", icon: "bi-inboxes-fill" },
+  ],
+  admin: [
+    { to: "/", label: "Dashboard", icon: "bi-grid-1x2-fill" },
+    { to: "/admin/faculty", label: "Faculty & Users", icon: "bi-person-badge-fill" },
+    { to: "/admin/courses", label: "Courses & Skills", icon: "bi-journal-bookmark-fill" },
+    { to: "/admin/analytics", label: "Analytics", icon: "bi-bar-chart-line-fill" },
+  ],
+};
+
+function NavItem({ to, label, icon }) {
   return (
-    <li className="nav-item">
-      <NavLink className={({ isActive }) => `nav-link d-flex align-items-center gap-2 ${isActive ? "active fw-semibold" : ""}`} to={to} end>
-        <i className={`bi ${icon}`} />
+    <li className="slg-nav-item">
+      <NavLink
+        to={to}
+        end={to === "/"}
+        className={({ isActive }) => `slg-nav-link${isActive ? " active" : ""}`}
+      >
+        <i className={`bi ${icon} nav-icon`} />
         <span>{label}</span>
       </NavLink>
     </li>
@@ -12,39 +35,19 @@ function Item({ to, label, icon }) {
 }
 
 export default function Sidebar({ role }) {
-  const common = [{ to: "/", label: "Dashboard", icon: "bi-grid-1x2-fill" }];
-
-  const student = [
-    { to: "/student/assess", label: "Skills", icon: "bi-journal-code" },
-    { to: "/student/progress", label: "Requests", icon: "bi-clipboard2-data" },
-    { to: "/student/mentor-requests", label: "Mentor", icon: "bi-people-fill" },
-  ];
-
-  const faculty = [
-    { to: "/faculty/expertise", label: "Skills", icon: "bi-journal-check" },
-    { to: "/faculty/requests", label: "Requests", icon: "bi-inboxes-fill" },
-  ];
-
-  const admin = [
-    { to: "/admin/skills", label: "Skills", icon: "bi-diagram-3-fill" },
-    { to: "/admin/analytics", label: "Analytics", icon: "bi-bar-chart-fill" },
-  ];
-
-  const items = [
-    ...common,
-    ...(role === "student" ? student : []),
-    ...(role === "faculty" ? faculty : []),
-    ...(role === "admin" ? admin : []),
-  ];
+  const items = navConfig[role] || [{ to: "/", label: "Dashboard", icon: "bi-grid-1x2-fill" }];
 
   return (
-    <div className="bg-white border-end slg-sidebar">
-      <div className="p-3 border-bottom">
-        <div className="fw-semibold">Navigation</div>
-        <div className="text-muted small text-capitalize">{role || "guest"}</div>
+    <div className="slg-sidebar">
+      <div className="slg-sidebar-brand">
+        <div className="brand-label">SLOGIT</div>
+        <div className="role-badge">{role || "guest"}</div>
       </div>
-      <ul className="nav nav-pills flex-column p-2 gap-1">{items.map((i) => <Item key={i.to} {...i} />)}</ul>
+      <ul className="slg-nav list-unstyled mb-0">
+        {items.map((i) => (
+          <NavItem key={i.to} {...i} />
+        ))}
+      </ul>
     </div>
   );
 }
-

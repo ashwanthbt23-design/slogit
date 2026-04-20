@@ -10,8 +10,18 @@ export async function listMyProgress() {
   return data;
 }
 
-export async function reEvaluateProgress(progressId, payload) {
-  const { data } = await api.put(`/student/progress/${progressId}/re-evaluate`, payload);
+export async function reEvaluate(id, score) {
+  const { data } = await api.put(`/student/progress/${id}/re-evaluate`, { score });
+  return data;
+}
+
+export async function analyzeGap(payload) {
+  const { data } = await api.post("/student/analyze", payload);
+  return data;
+}
+
+export async function listMentors(skill) {
+  const { data } = await api.get("/student/mentors", { params: skill ? { skill } : {} });
   return data;
 }
 
@@ -20,8 +30,7 @@ export async function requestMentor(payload) {
   return data;
 }
 
-export async function listMyMentorRequests() {
+export async function myMentorRequests() {
   const { data } = await api.get("/student/mentor-requests");
   return data;
 }
-
