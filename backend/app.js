@@ -42,9 +42,8 @@ const frontendDist = path.join(__dirname, "../frontend/dist");
 
 app.use(express.static(frontendDist));
 
-app.get("*", (req, res, next) => {
-  // If the request isn't intended for an API route, serve the React frontend index.html
-  if (req.originalUrl.startsWith("/api")) {
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith("/api") || req.method !== "GET") {
     return next();
   }
   res.sendFile(path.resolve(frontendDist, "index.html"));
