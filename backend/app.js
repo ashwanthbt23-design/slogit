@@ -38,18 +38,19 @@ app.use("/api/student", studentRoutes);
 app.use("/api/faculty", facultyRoutes);
 app.use("/api/admin", adminRoutes);
 
-// --- Serve Frontend in Production ---
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+const frontendDist = path.join(__dirname, "../frontend/dist");
 
-  app.get("*", (req, res) => {
-    res.sendFile(path.resolve(__dirname, "../frontend", "dist", "index.html"));
-  });
-} else {
-  // Only apply typical 404 behavior for APIs outside of production (since frontend router handles remaining routes in prod)
-  app.use(notFound);
-}
+app.use(express.static(frontendDist));
 
+app.get("*", (req, res, next) => {
+  // If the request isn't intended for an API route, serve the React frontend index.html
+  if (req.originalUrl.startsWith("/api")) {
+    return next();
+  }
+  res.sendFile(path.resolve(frontendDist, "index.html"));
+});
+
+app.use(notFound);
 app.use(errorHandler);
 
 module.exports = app;
