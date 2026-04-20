@@ -1,0 +1,135 @@
+:root {
+  --slg-primary: #4e73df;
+  --slg-success: #1cc88a;
+  --slg-warning: #f6c23e;
+  --slg-danger: #e74a3b;
+  --slg-bg: #f5f7fb;
+  --slg-text: #2f3640;
+  --slg-muted: #6c757d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+  color: var(--slg-text);
+  background: var(--slg-bg);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.slg-navbar {
+  background: linear-gradient(90deg, #4e73df 0%, #355bc8 100%) !important;
+  min-height: 64px;
+}
+
+.slg-app-shell {
+  padding-top: 64px;
+}
+
+.slg-content {
+  background: var(--slg-bg);
+  min-height: calc(100vh - 64px);
+}
+
+.slg-sidebar {
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.slg-sidebar .nav-link {
+  color: #495057;
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  transition: all 0.2s ease;
+}
+
+.slg-sidebar .nav-link:hover {
+  transform: translateX(4px);
+  background: rgba(78, 115, 223, 0.08);
+}
+
+.slg-sidebar .nav-link.active {
+  background: var(--slg-primary);
+  color: #fff;
+}
+
+.auth-page {
+  min-height: calc(100vh - 64px);
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fbff 45%, #ffffff 100%);
+}
+
+.auth-card {
+  border: none;
+  border-radius: 1rem;
+}
+
+.slg-card,
+.card {
+  border: none;
+  border-radius: 0.9rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.slg-card:hover,
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.75rem 1.5rem rgba(30, 42, 70, 0.1) !important;
+}
+
+.btn {
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-color: var(--slg-primary);
+  border-color: var(--slg-primary);
+}
+
+.btn-success {
+  background-color: var(--slg-success);
+  border-color: var(--slg-success);
+}
+
+.text-bg-danger {
+  background-color: var(--slg-danger) !important;
+}
+
+.text-bg-warning {
+  background-color: var(--slg-warning) !important;
+  color: #212529 !important;
+}
+
+.text-bg-success {
+  background-color: var(--slg-success) !important;
+}
+
+.progress {
+  height: 10px;
+  border-radius: 999px;
+}
+
+.table th {
+  color: #495057;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .slg-sidebar {
+    top: 64px;
+    height: auto;
+    max-height: 240px;
+  }
+}
+
